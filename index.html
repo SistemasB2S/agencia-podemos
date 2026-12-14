@@ -494,5 +494,51 @@ var ekit_config = {"ajaxurl":"https://agenciapodemos.com.br/wp-admin/admin-ajax.
 var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof HTMLScriptElement))throw new Error("Element missing: "+e);const o=JSON.parse(t.text),s=(window._wpemojiSettings=o,"wpEmojiSettingsSupports"),i=["flag","emoji"];function c(e){try{var t={supportTests:e,timestamp:(new Date).valueOf()};sessionStorage.setItem(s,JSON.stringify(t))}catch(e){}}function p(e,t,n){e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(t,0,0);t=new Uint32Array(e.getImageData(0,0,e.canvas.width,e.canvas.height).data);e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(n,0,0);const r=new Uint32Array(e.getImageData(0,0,e.canvas.width,e.canvas.height).data);return t.every((e,t)=>e===r[t])}function f(e,t){e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(t,0,0);var n=e.getImageData(16,16,1,1);for(let e=0;e<n.data.length;e++)if(0!==n.data[e])return!1;return!0}function u(e,t,n,r){switch(t){case"flag":return n(e,"\ud83c\udff3\ufe0f\u200d\u26a7\ufe0f","\ud83c\udff3\ufe0f\u200b\u26a7\ufe0f")?!1:!n(e,"\ud83c\udde8\ud83c\uddf6","\ud83c\udde8\u200b\ud83c\uddf6")&&!n(e,"\ud83c\udff4\udb40\udc67\udb40\udc62\udb40\udc65\udb40\udc6e\udb40\udc67\udb40\udc7f","\ud83c\udff4\u200b\udb40\udc67\u200b\udb40\udc62\u200b\udb40\udc65\u200b\udb40\udc6e\u200b\udb40\udc67\u200b\udb40\udc7f");case"emoji":return!r(e,"\ud83e\udec8")}}function l(e,t,n,r){let a;if(!(a=("undefined"!=typeof WorkerGlobalScope&&self instanceof WorkerGlobalScope?new OffscreenCanvas(300,150):document.createElement("canvas")).getContext("2d",{willReadFrequently:!0})))throw new Error("Unable to obtain a 2D context for the emoji support tests.");a.textBaseline="top",a.font="600 32px Arial";const o={};return e.forEach(e=>{o[e]=t(a,e,n,r)}),o}function g(e){var t=document.createElement("script");t.src=e,t.defer=!0,document.head.appendChild(t)}o.supports={everything:!0,everythingExceptFlag:!0},new Promise(t=>{var e=function(){try{var e=sessionStorage.getItem(s);if(null===e)return null;var t=JSON.parse(e);if("object"==typeof t&&"number"==typeof t.timestamp&&(new Date).valueOf()<t.timestamp+604800&&"object"==typeof t.supportTests)return t.supportTests}catch(e){}return null}();if(e)t(e);else{if("undefined"!=typeof Worker&&"undefined"!=typeof OffscreenCanvas&&"undefined"!=typeof URL&&"function"==typeof URL.createObjectURL&&"undefined"!=typeof Blob)try{var n="postMessage("+l.toString()+"("+[JSON.stringify(i),u.toString(),p.toString(),f.toString()].join(",")+"));",r=new Blob([n],{type:"text/javascript"});const a=new Worker(URL.createObjectURL(r),{name:"wpTestEmojiSupports"});return void(a.onmessage=e=>{c(e.data),a.terminate(),t(e.data)})}catch(e){}e=l(i,u,p,f);c(e),t(e)}}).then(e=>{for(const a in e){var t=a,n=e[t];o.supports[t]=n,o.supports.everything=o.supports.everything&&n,"flag"!==t&&(o.supports.everythingExceptFlag=o.supports.everythingExceptFlag&&n)}var r;o.supports.everythingExceptFlag=o.supports.everythingExceptFlag&&!o.supports.flag,o.supports.everything||((r=o.source||{}).concatemoji?g(r.concatemoji):r.wpemoji&&r.twemoji&&(g(r.twemoji),g(r.wpemoji)))});
 //# sourceURL=https://agenciapodemos.com.br/wp-includes/js/wp-emoji-loader.min.js
 </script>
+	<script>
+		(function () {
+			const form = document.querySelector('form.elementor-form[name="Formulário Candidato"]');
+			if (!form) return;
+			const endpoint = 'https://kswmwegspvjdudfkrxtf.supabase.co/rest/v1/agencia_leads';
+			const publishableKey = 'sb_publishable_DJn9lesNsHx1uaZMciyrqw_M6mT9C6B';
+			const button = form.querySelector('button[type="submit"]');
+			const originalLabel = button ? button.textContent.trim() : 'Enviar';
+			form.addEventListener('submit', async function (event) {
+				event.preventDefault();
+				if (button) { button.disabled = true; button.textContent = 'Enviando...'; }
+				const value = (id) => form.querySelector('#' + id)?.value?.trim() || null;
+				const payload = {
+					tipo_pessoa: value('form-field-formSelect') || 'Candidato',
+					nome: value('form-field-field_b28647a'),
+					email: value('form-field-email'),
+					telefone: value('form-field-message'),
+					cidade: value('form-field-field_f23170d'),
+					uf: value('form-field-field_c1931b0'),
+					experiencia_marketing: value('form-field-field_4ba3daf'),
+					links_entregas: value('form-field-field_2d95e54'),
+					detalhes_entregavel: value('form-field-field_3cb952b')
+				};
+				if (!payload.nome || !payload.email) {
+					alert('Informe seu nome e e-mail para continuar.');
+					if (button) { button.disabled = false; button.textContent = originalLabel; }
+					return;
+				}
+				try {
+					const response = await fetch(endpoint, {
+						method: 'POST',
+						headers: { 'Content-Type': 'application/json', 'apikey': publishableKey, 'Authorization': 'Bearer ' + publishableKey, 'Prefer': 'return=minimal' },
+						body: JSON.stringify(payload)
+					});
+					if (!response.ok) throw new Error('Falha ao gravar o contato');
+					form.reset();
+					alert('Recebemos seus dados. Em breve entraremos em contato.');
+				} catch (error) {
+					console.error(error);
+					alert('Não foi possível enviar agora. Tente novamente em instantes.');
+				} finally {
+					if (button) { button.disabled = false; button.textContent = originalLabel; }
+				}
+			});
+		})();
+	</script>
 	</body>
 </html>
